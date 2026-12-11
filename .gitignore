@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+.env
+# Keep the safe starter configuration available to clones.
+!.env.example
+uploads/*
+!uploads/.gitkeep
+*.tsbuildinfo
+
+# Local SQLite databases, journals, and temporary test databases.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+prisma/test-*.db*
+
+# Generated output (Prisma client is generated into node_modules)
+generated/
+src/generated/

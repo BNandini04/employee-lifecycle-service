@@ -1,0 +1,2862 @@
+{
+  "info": {
+    "name": "Employee Lifecycle & Expense Service — Interview Demo",
+    "description": "End-to-end demo. Run top-to-bottom against a clean isolated database. Dates use Asia/Kolkata. See DEMO-GUIDE.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "department_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "manager_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employee_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "delete_employee_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_proof_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "offer_letter_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_revision_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rejected_expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "draft_expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receipt_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receipt_2_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receipt_expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "limit_expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resignation_letter_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resignation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "manager_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employee_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "business_today",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "joining_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expense_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "future_expense_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "old_expense_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_initial_effective_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_revision_effective_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_overlap_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_post_exit_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resignation_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "short_notice_last_working_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "valid_last_working_date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "report_month",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "manager_employee_code",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "base_url",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "function bizDate(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}",
+          "function shift(iso,n){const d=new Date(iso+'T00:00:00.000Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}",
+          "const fresh=pm.info.requestName==='01.01 Check application health'||!pm.collectionVariables.get('run_id');",
+          "if(fresh){const id='demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);pm.collectionVariables.set('run_id',id);pm.collectionVariables.set('manager_email','manager.'+id+'@example.test');pm.collectionVariables.set('employee_email','employee.'+id+'@example.test');[\"department_id\",\"manager_id\",\"manager_employee_code\",\"employee_id\",\"delete_employee_id\",\"id_proof_id\",\"offer_letter_id\",\"salary_id\",\"salary_revision_id\",\"expense_id\",\"rejected_expense_id\",\"draft_expense_id\",\"receipt_id\",\"receipt_2_id\",\"receipt_expense_id\",\"limit_expense_id\",\"resignation_letter_id\",\"resignation_id\"].forEach(k=>pm.collectionVariables.set(k,''));}",
+          "const today=bizDate(new Date());",
+          "pm.collectionVariables.set('business_today',today);pm.collectionVariables.set('joining_date',shift(today,-60));pm.collectionVariables.set('expense_date',today);pm.collectionVariables.set('future_expense_date',shift(today,1));pm.collectionVariables.set('old_expense_date',shift(today,-91));",
+          "pm.collectionVariables.set('salary_initial_effective_date',shift(today,-60));pm.collectionVariables.set('salary_revision_effective_date',shift(today,1));pm.collectionVariables.set('salary_overlap_date',shift(today,1));pm.collectionVariables.set('salary_post_exit_date',shift(today,2));",
+          "pm.collectionVariables.set('resignation_date',today);pm.collectionVariables.set('short_notice_last_working_date',shift(today,10));pm.collectionVariables.set('valid_last_working_date',shift(today,30));pm.collectionVariables.set('report_month',today.slice(0,7));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Health Check",
+      "item": [
+        {
+          "name": "01.01 Check application health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test(\"Response/business rule: 01.01 Check application health\",function(){pm.expect(pm.response.text()).to.eql('{\"status\":\"ok\"}');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Department Management",
+      "item": [
+        {
+          "name": "02.01 Create department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/departments",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Interview Demo {{run_id}} Engineering\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 02.01 Create department\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^dep_/);});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('department_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.02 Retrieve departments with pagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/departments?page=1&page_size=20",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 02.02 Retrieve departments with pagination\",function(){pm.expect(pm.response.json().meta.page_size).to.eql(20);});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Employee Management",
+      "item": [
+        {
+          "name": "03.01 Create manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Demo\",\n  \"last_name\": \"Manager\",\n  \"email\": \"{{manager_email}}\",\n  \"phone\": \"+919800000001\",\n  \"department_id\": \"{{department_id}}\",\n  \"designation\": \"Engineering Manager\",\n  \"date_of_joining\": \"{{joining_date}}\",\n  \"employment_type\": \"FULL_TIME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.01 Create manager\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^emp_/); pm.expect(d.employee_code).to.match(/^EMP-\\d{4,}$/); pm.expect(d.status).to.eql('ONBOARDING');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('manager_id',b.data.id);if(b&&b.data&&b.data.employee_code)pm.collectionVariables.set('manager_employee_code',b.data.employee_code);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.02 Create employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Demo\",\n  \"last_name\": \"Employee\",\n  \"email\": \"{{employee_email}}\",\n  \"phone\": \"+919800000002\",\n  \"department_id\": \"{{department_id}}\",\n  \"designation\": \"Software Engineer\",\n  \"date_of_joining\": \"{{joining_date}}\",\n  \"employment_type\": \"FULL_TIME\",\n  \"manager_id\": \"{{manager_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.02 Create employee\",function(){const d=pm.response.json().data; ['id','employee_code','first_name','last_name','email','phone','department_id','designation','date_of_joining','employment_type','status','manager_id'].forEach(k=>pm.expect(d).to.have.property(k)); pm.expect(d.status).to.eql('ONBOARDING'); pm.expect(Number(d.employee_code.slice(4))).to.eql(Number(pm.collectionVariables.get('manager_employee_code').slice(4))+1); pm.expect(d.manager_id).to.eql(pm.collectionVariables.get('manager_id'));});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('employee_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.03 Retrieve all employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees?page=1&page_size=100",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.03 Retrieve all employees\",function(){const b=pm.response.json(); pm.expect(b.meta).to.include({page:1,page_size:100}); pm.expect(b.data.some(e=>e.id===pm.collectionVariables.get('employee_id'))).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.04 Retrieve employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.04 Retrieve employee by ID\",function(){const d=pm.response.json().data; ['id','employee_code','first_name','last_name','email','phone','department_id','designation','date_of_joining','employment_type','status','manager_id'].forEach(k=>pm.expect(d).to.have.property(k));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.05 Update employee designation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Senior Software Engineer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.05 Update employee designation\",function(){pm.expect(pm.response.json().data.designation).to.eql('Senior Software Engineer');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.06 Test employee filters and pagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees?status=ONBOARDING&department_id={{department_id}}&q={{run_id}}&page=1&page_size=10",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.06 Test employee filters and pagination\",function(){const b=pm.response.json(); pm.expect(b.meta).to.include({page:1,page_size:10}); pm.expect(b.data.some(e=>e.id===pm.collectionVariables.get('employee_id'))).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.07 Test duplicate email prevention",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees",
+            "description": "Expected HTTP 409 and DUPLICATE_EMAIL error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Duplicate\",\n  \"last_name\": \"Attempt\",\n  \"email\": \"{{employee_email}}\",\n  \"phone\": \"+919800000099\",\n  \"department_id\": \"{{department_id}}\",\n  \"designation\": \"Duplicate Test\",\n  \"date_of_joining\": \"{{joining_date}}\",\n  \"employment_type\": \"FULL_TIME\",\n  \"manager_id\": \"{{manager_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and DUPLICATE_EMAIL',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('DUPLICATE_EMAIL');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.08 Create a separate temporary employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Temporary\",\n  \"last_name\": \"Demo\",\n  \"email\": \"temporary.{{run_id}}@example.test\",\n  \"phone\": \"+919800000003\",\n  \"department_id\": \"{{department_id}}\",\n  \"designation\": \"Temporary Demo Role\",\n  \"date_of_joining\": \"{{joining_date}}\",\n  \"employment_type\": \"INTERN\",\n  \"manager_id\": \"{{manager_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 03.08 Create a separate temporary employee\",function(){pm.expect(pm.response.json().data.status).to.eql('ONBOARDING');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('delete_employee_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.09 Delete temporary employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{delete_employee_id}}",
+            "description": "Expected HTTP 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.10 Verify deleted employee returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{delete_employee_id}}",
+            "description": "Expected HTTP 404 and RESOURCE_NOT_FOUND error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Standard error envelope and RESOURCE_NOT_FOUND',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('RESOURCE_NOT_FOUND');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Onboarding Management",
+      "item": [
+        {
+          "name": "04.01 Retrieve onboarding checklist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.01 Retrieve onboarding checklist\",function(){const b=pm.response.json(); pm.expect(b.data.map(t=>t.code)).to.eql([\"ID_VERIFICATION\",\"OFFER_LETTER_SIGNED\",\"BANK_DETAILS\",\"TAX_FORMS\",\"ASSET_ALLOCATION\",\"INDUCTION\"]); pm.expect(b.data.every(t=>t.status==='PENDING')).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.02 Complete ID_VERIFICATION",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/ID_VERIFICATION",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.02 Complete ID_VERIFICATION\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.03 Complete OFFER_LETTER_SIGNED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/OFFER_LETTER_SIGNED",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.03 Complete OFFER_LETTER_SIGNED\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.04 Complete BANK_DETAILS",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/BANK_DETAILS",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.04 Complete BANK_DETAILS\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.05 Complete TAX_FORMS",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/TAX_FORMS",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.05 Complete TAX_FORMS\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.06 Complete ASSET_ALLOCATION",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/ASSET_ALLOCATION",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.06 Complete ASSET_ALLOCATION\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.07 Complete INDUCTION",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/onboarding/tasks/INDUCTION",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.07 Complete INDUCTION\",function(){pm.expect(pm.response.json().data.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.08 Verify employee remains ONBOARDING before document verification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 04.08 Verify employee remains ONBOARDING before document verification\",function(){pm.expect(pm.response.json().data.status).to.eql('ONBOARDING');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Document Management",
+      "item": [
+        {
+          "name": "05.01 Upload ID_PROOF",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents",
+            "description": "Multipart doc_type=ID_PROOF and file. Relative sample path: postman/sample-documents/id-proof.pdf. Expected HTTP 201; response.data.id captured in id_proof_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "type": "text",
+                  "value": "ID_PROOF"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample-documents/id-proof.pdf",
+                  "description": "If required, reselect this bundled synthetic PDF after import."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.01 Upload ID_PROOF\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^doc_/); pm.expect(d.doc_type).to.eql('ID_PROOF'); pm.expect(d.employee_id).to.eql(pm.collectionVariables.get('employee_id')); pm.expect(d.status).to.eql('PENDING'); pm.expect(d.mime_type).to.eql('application/pdf');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('id_proof_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.02 Upload OFFER_LETTER",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents",
+            "description": "Multipart doc_type=OFFER_LETTER and file. Relative sample path: postman/sample-documents/offer-letter.pdf. Expected HTTP 201; response.data.id captured in offer_letter_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "type": "text",
+                  "value": "OFFER_LETTER"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample-documents/offer-letter.pdf",
+                  "description": "If required, reselect this bundled synthetic PDF after import."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.02 Upload OFFER_LETTER\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^doc_/); pm.expect(d.doc_type).to.eql('OFFER_LETTER'); pm.expect(d.employee_id).to.eql(pm.collectionVariables.get('employee_id')); pm.expect(d.status).to.eql('PENDING'); pm.expect(d.mime_type).to.eql('application/pdf');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('offer_letter_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.03 Retrieve employee documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents?page=1&page_size=20",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.03 Retrieve employee documents\",function(){const b=pm.response.json(); pm.expect(b.meta.total).to.eql(2); pm.expect(b.data.map(d=>d.doc_type).sort()).to.eql(['ID_PROOF','OFFER_LETTER']);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.04 Verify ID proof",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/documents/{{id_proof_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"verified_by\": \"demo-hr-reviewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.04 Verify ID proof\",function(){pm.expect(pm.response.json().data.status).to.eql('VERIFIED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.05 Verify offer letter",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/documents/{{offer_letter_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"verified_by\": \"demo-hr-reviewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.05 Verify offer letter\",function(){pm.expect(pm.response.json().data.status).to.eql('VERIFIED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.06 Download ID proof",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/documents/{{id_proof_id}}/download",
+            "description": "Expected HTTP 200 and application/pdf file bytes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('PDF download body and content type',function(){pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');pm.expect(pm.response.text()).to.include('%PDF-');});",
+                  "pm.test(\"Response/business rule: 05.06 Download ID proof\",function(){pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.text()).to.include('%PDF-');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.07 Verify employee automatically becomes ACTIVE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 05.07 Verify employee automatically becomes ACTIVE\",function(){pm.expect(pm.response.json().data.status).to.eql('ACTIVE');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 — Salary Management",
+      "item": [
+        {
+          "name": "06.01 Assign initial salary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"base\": 50000,\n  \"hra\": 10000,\n  \"special_allowance\": 5000,\n  \"pf_deduction\": 1800,\n  \"tax_deduction\": 6200,\n  \"effective_from\": \"{{salary_initial_effective_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 06.01 Assign initial salary\",function(){const d=pm.response.json().data; pm.expect(d.gross).to.eql(65000); pm.expect(d.net).to.eql(57000); pm.expect(d.annual_ctc).to.eql(780000); pm.expect(typeof d.net).to.eql('number'); pm.expect(d.currency).to.eql('INR');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('salary_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.02 Retrieve current salary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 06.02 Retrieve current salary\",function(){const d=pm.response.json().data; pm.expect(d.id).to.eql(pm.collectionVariables.get('salary_id')); pm.expect(d.gross).to.eql(65000); pm.expect(d.net).to.eql(57000);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.03 Revise salary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"base\": 60000,\n  \"hra\": 12000,\n  \"special_allowance\": 8000,\n  \"pf_deduction\": 2000,\n  \"tax_deduction\": 8000,\n  \"effective_from\": \"{{salary_revision_effective_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 06.03 Revise salary\",function(){const d=pm.response.json().data; pm.expect(d.gross).to.eql(80000); pm.expect(d.net).to.eql(70000); pm.expect(d.annual_ctc).to.eql(960000);});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('salary_revision_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.04 Retrieve salary history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary/history?page=1&page_size=20",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 06.04 Retrieve salary history\",function(){const b=pm.response.json(); pm.expect(b.meta.total).to.eql(2); pm.expect(b.data.map(s=>s.id)).to.eql([pm.collectionVariables.get('salary_revision_id'),pm.collectionVariables.get('salary_id')]); pm.expect(b.data[1].effective_to).to.eql(pm.collectionVariables.get('business_today'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06.05 Test overlapping salary period prevention",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+            "description": "Expected HTTP 409 and SALARY_PERIOD_OVERLAP error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"base\": 61000,\n  \"hra\": 12000,\n  \"special_allowance\": 8000,\n  \"pf_deduction\": 2000,\n  \"tax_deduction\": 8000,\n  \"effective_from\": \"{{salary_overlap_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and SALARY_PERIOD_OVERLAP',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('SALARY_PERIOD_OVERLAP');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 — Expense Management",
+      "item": [
+        {
+          "name": "07.01 Create TRAVEL expense INR 3500",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 3500,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Client visit travel claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.01 Create TRAVEL expense INR 3500\",function(){const d=pm.response.json().data; pm.expect(d.amount).to.eql(3500); pm.expect(typeof d.amount).to.eql('number'); pm.expect(d.status).to.eql('DRAFT'); ['receipt_document_id','approver_id','rejection_reason','submitted_at','approved_at','paid_at'].forEach(k=>pm.expect(d[k]).to.eql(null));});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('expense_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.02 Retrieve employee expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses?page=1&page_size=20",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.02 Retrieve employee expenses\",function(){const b=pm.response.json(); pm.expect(b.meta).to.include({page:1,page_size:20,total:1});});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.03 Retrieve individual expense",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.03 Retrieve individual expense\",function(){const d=pm.response.json().data; ['id','employee_id','category','amount','currency','expense_date','description','receipt_document_id','status','approver_id','rejection_reason','submitted_at','approved_at','paid_at'].forEach(k=>pm.expect(d).to.have.property(k));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.04 Update draft expense to INR 4000",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 4000,\n  \"description\": \"Updated client travel claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.04 Update draft expense to INR 4000\",function(){pm.expect(pm.response.json().data.amount).to.eql(4000);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.05 Submit TRAVEL expense",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}/submit",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.05 Submit TRAVEL expense\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('SUBMITTED'); pm.expect(d.submitted_at).to.be.a('string');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.06 Attempt to modify submitted expense",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+            "description": "Expected HTTP 409 and INVALID_STATUS_TRANSITION error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 4500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and INVALID_STATUS_TRANSITION',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('INVALID_STATUS_TRANSITION');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.07 Test self-approval prevention",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}/approve",
+            "description": "Expected HTTP 403 and SELF_APPROVAL error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approver_id\": \"{{employee_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',function(){pm.response.to.have.status(403);});",
+                  "pm.test('Standard error envelope and SELF_APPROVAL',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('SELF_APPROVAL');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.08 Approve expense using manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}/approve",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approver_id\": \"{{manager_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.08 Approve expense using manager\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('APPROVED'); pm.expect(d.approver_id).to.eql(pm.collectionVariables.get('manager_id'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.09 Pay expense",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}/pay",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.09 Pay expense\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('PAID'); pm.expect(d.amount).to.eql(4000); pm.expect(d.paid_at).to.be.a('string');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.10 Attempt duplicate payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{expense_id}}/pay",
+            "description": "Expected HTTP 409 and INVALID_STATUS_TRANSITION error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and INVALID_STATUS_TRANSITION',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('INVALID_STATUS_TRANSITION');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.11 Create MEALS expense INR 2500",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MEALS\",\n  \"amount\": 2500,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Team meal expense claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.11 Create MEALS expense INR 2500\",function(){pm.expect(pm.response.json().data.status).to.eql('DRAFT');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('rejected_expense_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.12 Submit MEALS expense",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{rejected_expense_id}}/submit",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.12 Submit MEALS expense\",function(){pm.expect(pm.response.json().data.status).to.eql('SUBMITTED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.13 Reject MEALS expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{rejected_expense_id}}/reject",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approver_id\": \"{{manager_id}}\",\n  \"rejection_reason\": \"Demo policy rejection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.13 Reject MEALS expense\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('REJECTED'); pm.expect(d.rejection_reason).to.eql('Demo policy rejection');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.14 Attempt to pay rejected expense",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{rejected_expense_id}}/pay",
+            "description": "Expected HTTP 409 and INVALID_STATUS_TRANSITION error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and INVALID_STATUS_TRANSITION',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('INVALID_STATUS_TRANSITION');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.15 Create SOFTWARE draft INR 1500",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"SOFTWARE\",\n  \"amount\": 1500,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Software subscription claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.15 Create SOFTWARE draft INR 1500\",function(){pm.expect(pm.response.json().data.status).to.eql('DRAFT');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('draft_expense_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.16 Delete SOFTWARE draft",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{draft_expense_id}}",
+            "description": "Expected HTTP 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.17 Verify deleted expense returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{draft_expense_id}}",
+            "description": "Expected HTTP 404 and RESOURCE_NOT_FOUND error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',function(){pm.response.to.have.status(404);});",
+                  "pm.test('Standard error envelope and RESOURCE_NOT_FOUND',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('RESOURCE_NOT_FOUND');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.18 Attempt to delete rejected expense",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{rejected_expense_id}}",
+            "description": "Expected HTTP 409 and INVALID_STATUS_TRANSITION error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and INVALID_STATUS_TRANSITION',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('INVALID_STATUS_TRANSITION');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.19 Create TRAVEL expense INR 7500 without receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 7500,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Travel claim awaiting receipt\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.19 Create TRAVEL expense INR 7500 without receipt\",function(){pm.expect(pm.response.json().data.receipt_document_id).to.eql(null);});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('receipt_expense_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.20 Attempt submission without required receipt",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}/submit",
+            "description": "Expected HTTP 422 and RECEIPT_REQUIRED error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',function(){pm.response.to.have.status(422);});",
+                  "pm.test('Standard error envelope and RECEIPT_REQUIRED',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('RECEIPT_REQUIRED');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.21 Upload first EXPENSE_RECEIPT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents",
+            "description": "Multipart doc_type=EXPENSE_RECEIPT and file. Relative sample path: postman/sample-documents/travel-receipt-7500.pdf. Expected HTTP 201; response.data.id captured in receipt_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "type": "text",
+                  "value": "EXPENSE_RECEIPT"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample-documents/travel-receipt-7500.pdf",
+                  "description": "If required, reselect this bundled synthetic PDF after import."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.21 Upload first EXPENSE_RECEIPT\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^doc_/); pm.expect(d.doc_type).to.eql('EXPENSE_RECEIPT'); pm.expect(d.status).to.eql('PENDING');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('receipt_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.22 Attach receipt to INR 7500 expense",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receipt_document_id\": \"{{receipt_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.22 Attach receipt to INR 7500 expense\",function(){pm.expect(pm.response.json().data.receipt_document_id).to.eql(pm.collectionVariables.get('receipt_id'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.23 Submit INR 7500 expense successfully",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}/submit",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.23 Submit INR 7500 expense successfully\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('SUBMITTED'); pm.expect(d.amount).to.eql(7500);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.24 Keep INR 7500 claim submitted for post-resignation processing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.24 Keep INR 7500 claim submitted for post-resignation processing\",function(){pm.expect(pm.response.json().data.status).to.eql('SUBMITTED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.25 Upload second EXPENSE_RECEIPT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents",
+            "description": "Multipart doc_type=EXPENSE_RECEIPT and file. Relative sample path: postman/sample-documents/travel-receipt-limit.pdf. Expected HTTP 201; response.data.id captured in receipt_2_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "type": "text",
+                  "value": "EXPENSE_RECEIPT"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample-documents/travel-receipt-limit.pdf",
+                  "description": "If required, reselect this bundled synthetic PDF after import."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.25 Upload second EXPENSE_RECEIPT\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^doc_/); pm.expect(d.doc_type).to.eql('EXPENSE_RECEIPT'); pm.expect(d.status).to.eql('PENDING');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('receipt_2_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.26 Create TRAVEL expense INR 40000 with separate receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 40000,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Large travel claim to test monthly cap\",\n  \"receipt_document_id\": \"{{receipt_2_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 07.26 Create TRAVEL expense INR 40000 with separate receipt\",function(){const d=pm.response.json().data; pm.expect(d.amount).to.eql(40000); pm.expect(d.receipt_document_id).to.eql(pm.collectionVariables.get('receipt_2_id'));});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('limit_expense_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.27 Attempt submission above TRAVEL monthly cap",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{limit_expense_id}}/submit",
+            "description": "Expected HTTP 422 and POLICY_LIMIT_EXCEEDED error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',function(){pm.response.to.have.status(422);});",
+                  "pm.test('Standard error envelope and POLICY_LIMIT_EXCEEDED',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('POLICY_LIMIT_EXCEEDED');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.28 Test future expense date validation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 400 and VALIDATION_ERROR error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 100,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{future_expense_date}}\",\n  \"description\": \"Future date validation claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Standard error envelope and VALIDATION_ERROR',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('VALIDATION_ERROR');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07.29 Test expense date older than 90 days",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 400 and VALIDATION_ERROR error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 100,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{old_expense_date}}\",\n  \"description\": \"Old date validation claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',function(){pm.response.to.have.status(400);});",
+                  "pm.test('Standard error envelope and VALIDATION_ERROR',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('VALIDATION_ERROR');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 — Resignation Management",
+      "item": [
+        {
+          "name": "08.01 Upload RESIGNATION_LETTER",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/documents",
+            "description": "Multipart doc_type=RESIGNATION_LETTER and file. Relative sample path: postman/sample-documents/resignation-letter.pdf. Expected HTTP 201; response.data.id captured in resignation_letter_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "type": "text",
+                  "value": "RESIGNATION_LETTER"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample-documents/resignation-letter.pdf",
+                  "description": "If required, reselect this bundled synthetic PDF after import."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.01 Upload RESIGNATION_LETTER\",function(){const d=pm.response.json().data; pm.expect(d.doc_type).to.eql('RESIGNATION_LETTER'); pm.expect(d.status).to.eql('PENDING');});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('resignation_letter_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.02 Attempt resignation before verifying letter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 422 and RESIGNATION_LETTER_REQUIRED error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resignation_date\": \"{{resignation_date}}\",\n  \"last_working_date\": \"{{valid_last_working_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',function(){pm.response.to.have.status(422);});",
+                  "pm.test('Standard error envelope and RESIGNATION_LETTER_REQUIRED',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('RESIGNATION_LETTER_REQUIRED');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.03 Verify resignation letter",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/documents/{{resignation_letter_id}}",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"verified_by\": \"demo-hr-reviewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.03 Verify resignation letter\",function(){pm.expect(pm.response.json().data.status).to.eql('VERIFIED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.04 Test insufficient 10-day notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 422 and NOTICE_PERIOD_SHORT error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resignation_date\": \"{{resignation_date}}\",\n  \"last_working_date\": \"{{short_notice_last_working_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',function(){pm.response.to.have.status(422);});",
+                  "pm.test('Standard error envelope and NOTICE_PERIOD_SHORT',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('NOTICE_PERIOD_SHORT');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.05 Create valid resignation with 30 days notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resignation_date\": \"{{resignation_date}}\",\n  \"last_working_date\": \"{{valid_last_working_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.05 Create valid resignation with 30 days notice\",function(){const d=pm.response.json().data; pm.expect(d.id).to.match(/^res_/); pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance.map(c=>c.code)).to.eql(['ASSET_RETURN','KNOWLEDGE_TRANSFER','EXIT_INTERVIEW','FINAL_SETTLEMENT']); pm.expect(d.clearance.every(c=>c.status==='PENDING')).to.eql(true);});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('resignation_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.06 Attempt duplicate active resignation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 409 and RESIGNATION_EXISTS error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resignation_date\": \"{{resignation_date}}\",\n  \"last_working_date\": \"{{valid_last_working_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and RESIGNATION_EXISTS',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('RESIGNATION_EXISTS');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.07 Retrieve resignation details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.07 Retrieve resignation details\",function(){const d=pm.response.json().data; pm.expect(d.id).to.eql(pm.collectionVariables.get('resignation_id')); pm.expect(d.clearance).to.have.length(4);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.08 Attempt exit before clearance completion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/exit",
+            "description": "Expected HTTP 409 and EXIT_NOT_READY error code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and EXIT_NOT_READY',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('EXIT_NOT_READY');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.09 Withdraw resignation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/withdraw",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.09 Withdraw resignation\",function(){pm.expect(pm.response.json().data.status).to.eql('WITHDRAWN');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.10 Verify employee remains ACTIVE after withdrawal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.10 Verify employee remains ACTIVE after withdrawal\",function(){pm.expect(pm.response.json().data.status).to.eql('ACTIVE');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08.11 Create new resignation and replace resignation_id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resignation_date\": \"{{resignation_date}}\",\n  \"last_working_date\": \"{{valid_last_working_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 08.11 Create new resignation and replace resignation_id\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance).to.have.length(4);});",
+                  "if(pm.response.code>=200&&pm.response.code<300){const b=pm.response.json();if(b&&b.data&&b.data.id)pm.collectionVariables.set('resignation_id',b.data.id);}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 — Exit Clearance Management",
+      "item": [
+        {
+          "name": "09.01 Complete ASSET_RETURN",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/clearance/ASSET_RETURN",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.01 Complete ASSET_RETURN\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance.find(c=>c.code==='ASSET_RETURN').status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.02 Complete KNOWLEDGE_TRANSFER",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/clearance/KNOWLEDGE_TRANSFER",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.02 Complete KNOWLEDGE_TRANSFER\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance.find(c=>c.code==='KNOWLEDGE_TRANSFER').status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.03 Complete EXIT_INTERVIEW",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/clearance/EXIT_INTERVIEW",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.03 Complete EXIT_INTERVIEW\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance.find(c=>c.code==='EXIT_INTERVIEW').status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.04 Complete FINAL_SETTLEMENT",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/clearance/FINAL_SETTLEMENT",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.04 Complete FINAL_SETTLEMENT\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('CLEARANCE_PENDING'); pm.expect(d.clearance.find(c=>c.code==='FINAL_SETTLEMENT').status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.05 Retrieve resignation and verify all four clearance tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/resignation",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.05 Retrieve resignation and verify all four clearance tasks\",function(){const d=pm.response.json().data; pm.expect(d.clearance.every(c=>c.status==='COMPLETED')).to.eql(true); pm.expect(d.status).to.eql('CLEARANCE_PENDING');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.06 Complete employee exit",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/resignations/{{resignation_id}}/exit",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.06 Complete employee exit\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('EXITED'); pm.expect(d.exited_at).to.be.a('string');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09.07 Verify employee status becomes RESIGNED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 09.07 Verify employee status becomes RESIGNED\",function(){pm.expect(pm.response.json().data.status).to.eql('RESIGNED');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 — Post-Resignation Business Rules",
+      "item": [
+        {
+          "name": "10.01 Attempt to modify resigned employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "description": "Expected HTTP 409 and EMPLOYEE_INACTIVE error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Changed after exit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and EMPLOYEE_INACTIVE',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('EMPLOYEE_INACTIVE');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.02 Attempt new salary assignment after exit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+            "description": "Expected HTTP 409 and EMPLOYEE_INACTIVE error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"base\": 60000,\n  \"hra\": 12000,\n  \"special_allowance\": 8000,\n  \"pf_deduction\": 2000,\n  \"tax_deduction\": 8000,\n  \"effective_from\": \"{{salary_post_exit_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and EMPLOYEE_INACTIVE',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('EMPLOYEE_INACTIVE');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.03 Attempt new expense creation after exit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/expenses",
+            "description": "Expected HTTP 409 and EMPLOYEE_INACTIVE error code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"TRAVEL\",\n  \"amount\": 100,\n  \"currency\": \"INR\",\n  \"expense_date\": \"{{expense_date}}\",\n  \"description\": \"Post-exit expense blocked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',function(){pm.response.to.have.status(409);});",
+                  "pm.test('Standard error envelope and EMPLOYEE_INACTIVE',function(){const b=pm.response.json();pm.expect(b).to.have.property('error');pm.expect(b.error.code).to.eql('EMPLOYEE_INACTIVE');pm.expect(b.error).to.have.property('message');pm.expect(b.error).to.have.property('details');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.04 Approve previously submitted INR 7500 expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}/approve",
+            "description": "Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approver_id\": \"{{manager_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 10.04 Approve previously submitted INR 7500 expense\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('APPROVED'); pm.expect(d.amount).to.eql(7500);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10.05 Pay previously approved INR 7500 expense",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/expenses/{{receipt_expense_id}}/pay",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 10.05 Pay previously approved INR 7500 expense\",function(){const d=pm.response.json().data; pm.expect(d.status).to.eql('PAID'); pm.expect(d.amount).to.eql(7500);});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 — Reports",
+      "item": [
+        {
+          "name": "11.01 Retrieve monthly expense summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/reports/expenses/summary?month={{report_month}}",
+            "description": "Expected HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 11.01 Retrieve monthly expense summary\",function(){const d=pm.response.json().data; pm.expect(d.month).to.eql(pm.collectionVariables.get('report_month')); pm.expect(d.by_status.map(x=>x.status)).to.eql(['DRAFT','SUBMITTED','APPROVED','REJECTED','PAID']); pm.expect(d.by_category.map(x=>x.category)).to.eql(['TRAVEL','MEALS','EQUIPMENT','SOFTWARE','OTHER']);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11.02 Validate clean-demo claim and paid totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/reports/expenses/summary?month={{report_month}}",
+            "description": "Exact assertion assumes a fresh demo DB and one run: 4 claims, INR 54,000 total, 2 paid claims, INR 11,500 paid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});",
+                  "pm.test('Response has data envelope',function(){pm.expect(pm.response.json()).to.have.property('data');});",
+                  "pm.test(\"Response/business rule: 11.02 Validate clean-demo claim and paid totals\",function(){const d=pm.response.json().data;pm.expect(d.total_claim_count).to.eql(4);pm.expect(d.total_claimed_amount).to.eql(54000);pm.expect(d.paid_claim_count).to.eql(2);pm.expect(d.paid_amount).to.eql(11500);const s=Object.fromEntries(d.by_status.map(x=>[x.status,x]));pm.expect(s.DRAFT).to.eql({status:'DRAFT',claim_count:1,total_amount:40000});pm.expect(s.SUBMITTED).to.eql({status:'SUBMITTED',claim_count:0,total_amount:0});pm.expect(s.APPROVED).to.eql({status:'APPROVED',claim_count:0,total_amount:0});pm.expect(s.REJECTED).to.eql({status:'REJECTED',claim_count:1,total_amount:2500});pm.expect(s.PAID).to.eql({status:'PAID',claim_count:2,total_amount:11500});const cats=Object.fromEntries(d.by_category.map(x=>[x.category,x]));pm.expect(cats.TRAVEL).to.eql({category:'TRAVEL',claim_count:3,total_amount:51500});pm.expect(cats.MEALS).to.eql({category:'MEALS',claim_count:1,total_amount:2500});pm.expect(cats.EQUIPMENT).to.eql({category:'EQUIPMENT',claim_count:0,total_amount:0});pm.expect(cats.SOFTWARE).to.eql({category:'SOFTWARE',claim_count:0,total_amount:0});pm.expect(cats.OTHER).to.eql({category:'OTHER',claim_count:0,total_amount:0});});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

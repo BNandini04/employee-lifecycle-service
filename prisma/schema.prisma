@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum EmploymentType {
+  FULL_TIME
+  INTERN
+}
+
+enum EmployeeStatus {
+  ONBOARDING
+  ACTIVE
+  RESIGNED
+}
+
+enum OnboardingTaskCode {
+  ID_VERIFICATION
+  OFFER_LETTER_SIGNED
+  BANK_DETAILS
+  TAX_FORMS
+  ASSET_ALLOCATION
+  INDUCTION
+}
+
+enum OnboardingTaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  ID_PROOF
+  OFFER_LETTER
+  RESIGNATION_LETTER
+  EXPENSE_RECEIPT
+  OTHER
+}
+
+enum ExpenseCategory {
+  TRAVEL
+  MEALS
+  EQUIPMENT
+  SOFTWARE
+  OTHER
+}
+
+enum ExpenseStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum ResignationStatus {
+  CLEARANCE_PENDING
+  WITHDRAWN
+  EXITED
+}
+
+enum ExitClearanceCode {
+  ASSET_RETURN
+  KNOWLEDGE_TRANSFER
+  EXIT_INTERVIEW
+  FINAL_SETTLEMENT
+}
+
+enum ExitClearanceStatus {
+  PENDING
+  COMPLETED
+}
+
+model Department {
+  // The department service supplies IDs as dep_<opaque value>.
+  id        String     @id
+  name      String     @unique
+  employees Employee[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Employee {
+  // The employee service supplies IDs as emp_<opaque value>.
+  id                String           @id
+  employeeCode      String           @unique
+  email             String           @unique(map: "Employee_email_key")
+  firstName         String
+  lastName          String
+  phone             String
+  designation       String
+  joiningDate       String // Business date stored as YYYY-MM-DD.
+  employmentType    EmploymentType
+  status            EmployeeStatus   @default(ONBOARDING)
+  departmentId      String
+  managerId         String?
+  department        Department       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  manager           Employee?        @relation("EmployeeManager", fields: [managerId], references: [id], onDelete: SetNull)
+  directReports     Employee[]       @relation("EmployeeManager")
+  onboardingTasks   OnboardingTask[]
+  salaries          Salary[]
+  documents         Document[]       @relation("EmployeeDocuments")
+  expenses          Expense[]        @relation("EmployeeExpenses")
+  approvedExpenses  Expense[]        @relation("ExpenseApprover")
+  resignations      Resignation[]
+  deletedAt         DateTime? // Soft delete retains code and financial history.
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  // The database uses a SQLite NOCASE unique index for email (see migration SQL).
+  @@index([departmentId])
+  @@index([managerId])
+  @@index([deletedAt])
+}
+
+// A single transactional counter makes employee-code allocation safe under concurrency.
+model EmployeeCodeSequence {
+  id         Int @id @default(1)
+  lastNumber Int @default(0)
+
+  @@map("_EmployeeCodeSequence")
+}
+
+model OnboardingTask {
+  // The onboarding service supplies IDs as task_<opaque value>.
+  id          String               @id
+  employeeId  String
+  code        OnboardingTaskCode
+  status      OnboardingTaskStatus @default(PENDING)
+  completedAt DateTime?
+  employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@unique([employeeId, code])
+  @@index([status])
+}
+
+model Salary {
+  // The salary service supplies IDs as sal_<opaque value>.
+  id               String   @id
+  employeeId       String
+  // Persist paise; convert INR JSON numbers to paise with round(value * 100),
+  // then return value / 100 as a JSON number. Format to two decimals for display;
+  // JSON numbers do not preserve trailing zeroes such as the final 0 in 1.20.
+  base             Int // Integer minor units (paise).
+  hra              Int // Integer minor units (paise).
+  specialAllowance Int // Integer minor units (paise).
+  pfDeduction      Int // Integer minor units (paise).
+  taxDeduction     Int // Integer minor units (paise).
+  grossSalary      Int // Derived snapshot; calculate in the salary service, never accept as input.
+  netSalary        Int // Derived snapshot; calculate in the salary service, never accept as input.
+  annualCtc        Int // Derived snapshot; calculate in the salary service, never accept as input.
+  currency         String   @default("INR")
+  effectiveFrom    String // Business date stored as YYYY-MM-DD.
+  effectiveTo      String? // Business date stored as YYYY-MM-DD.
+  employee         Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // A SQLite migration trigger rejects overlapping periods, including concurrent inserts.
+  @@unique([employeeId, effectiveFrom])
+  @@index([employeeId, effectiveTo])
+}
+
+model Document {
+  // The document service supplies IDs as doc_<opaque value>.
+  id                   String         @id
+  employeeId           String
+  type                 DocumentType
+  fileName             String
+  storagePath          String
+  mimeType             String
+  fileSize             Int
+  status               DocumentStatus @default(PENDING)
+  verifiedById         String?
+  verifiedAt           DateTime?
+  employee             Employee       @relation("EmployeeDocuments", fields: [employeeId], references: [id], onDelete: Restrict)
+  receiptForExpense    Expense?       @relation("ExpenseReceipt")
+  resignationLetters   Resignation[]  @relation("ResignationLetter")
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([employeeId, status])
+  @@index([verifiedById])
+}
+
+model Expense {
+  // The expense service supplies IDs as exp_<opaque value>.
+  id                String          @id
+  employeeId        String
+  category          ExpenseCategory
+  // Persist paise; convert INR JSON numbers to paise with round(value * 100),
+  // then return value / 100 as a JSON number. Format to two decimals for display;
+  // JSON numbers do not preserve trailing zeroes such as the final 0 in 1.20.
+  amount            Int // Integer minor units (paise).
+  currency          String          @default("INR")
+  expenseDate       String // Business date stored as YYYY-MM-DD.
+  description       String
+  receiptDocumentId String?         @unique
+  status            ExpenseStatus   @default(DRAFT)
+  approverId        String?
+  rejectionReason   String?
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  paidAt            DateTime?
+  employee          Employee        @relation("EmployeeExpenses", fields: [employeeId], references: [id], onDelete: Restrict)
+  approver          Employee?       @relation("ExpenseApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  receiptDocument   Document?       @relation("ExpenseReceipt", fields: [receiptDocumentId], references: [id], onDelete: Restrict)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([employeeId, status])
+  @@index([expenseDate])
+  @@index([approverId])
+}
+
+model Resignation {
+  // The resignation service supplies IDs as res_<opaque value>.
+  id                  String            @id
+  employeeId          String
+  resignationDate     String // Business date stored as YYYY-MM-DD.
+  lastWorkingDate     String // Business date stored as YYYY-MM-DD.
+  status              ResignationStatus @default(CLEARANCE_PENDING)
+  resignationLetterId String?
+  exitedAt            DateTime?
+  employee            Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  resignationLetter   Document?         @relation("ResignationLetter", fields: [resignationLetterId], references: [id], onDelete: Restrict)
+  exitClearances      ExitClearance[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([employeeId, status])
+}
+
+model ExitClearance {
+  // The clearance service supplies IDs as clr_<opaque value>.
+  id            String              @id
+  resignationId String
+  code          ExitClearanceCode
+  status        ExitClearanceStatus @default(PENDING)
+  completedAt   DateTime?
+  resignation   Resignation         @relation(fields: [resignationId], references: [id], onDelete: Restrict)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([resignationId, code])
+  @@index([status])
+}
+
+model AuditLog {
+  // The audit service supplies IDs as aud_<opaque value>.
+  id          String   @id
+  entityType  String
+  entityId    String
+  action      String
+  actorId     String?
+  timestamp   DateTime @default(now())
+  detailsJson String?
+
+  @@index([entityType, entityId, timestamp])
+  @@index([actorId, timestamp])
+}
